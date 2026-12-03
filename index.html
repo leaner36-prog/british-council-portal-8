@@ -1,0 +1,3053 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>British Council — Test Taker Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Montserrat:wght@800;900&family=Source+Sans+3:wght@400;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+  <style>
+    :root {
+      --purple-primary: #5200B5;
+      --purple-hover: #3D008A;
+      --purple-collage: #6D1ED4;
+      --purple-dotted: #7B2CBF;
+      --deep-plum: #23085A;
+      --pastel-pink: #FAD4DC;
+      --crimson-red: #D91438;
+      --coral-red: #FF3838;
+      --lavender-circle: #DFB4FF;
+      --mint-accent: #44D4C3;
+      --cyan-accent: #00A8F3;
+      --success-green: #2E9E75;
+      --text-body: #2D2A36;
+      --text-muted: #555261;
+      --border-light: #EAEAEA;
+      --white: #FFFFFF;
+      --font-sans: 'Source Sans 3', 'Inter', Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      color: var(--text-body);
+      background-color: var(--white);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    /* Screen visibility & smooth transition */
+    .screen {
+      display: none;
+      opacity: 0;
+      transform: translateY(6px);
+    }
+
+    .screen.is-active {
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+      animation: screenFadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes screenFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes scorePopIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.75);
+      }
+      70% {
+        opacity: 1;
+        transform: scale(1.06);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    .score-ring-animate {
+      animation: scorePopIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) 0.1s both;
+    }
+
+    /* Shared Brand Lockup (BRITISH COUNCIL + IELTS™) */
+    .bc-lockup {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      text-decoration: none;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .bc-lockup--portal {
+      margin-right: 28px;
+    }
+
+    .bc-logo {
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+      user-select: none;
+      flex-shrink: 0;
+    }
+
+    .bc-logo svg {
+      display: block;
+      width: auto;
+    }
+
+    .ielts-wordmark {
+      color: #FFFFFF;
+      font-family: 'Montserrat', 'Inter', 'Arial Black', sans-serif;
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      line-height: 1;
+      display: inline-flex;
+      align-items: flex-start;
+      white-space: nowrap;
+    }
+
+    .ielts-wordmark--s1 {
+      font-size: 30px;
+    }
+
+    .ielts-wordmark--s2 {
+      font-size: 28px;
+    }
+
+    .ielts-wordmark--portal {
+      font-size: 26px;
+    }
+
+    .ielts-tm {
+      font-size: 7px;
+      vertical-align: super;
+      font-weight: 600;
+      margin-left: 1px;
+      line-height: 1;
+      letter-spacing: 0;
+      margin-top: 2px;
+    }
+
+    /* Shared Buttons & Spinners */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background-color: var(--purple-primary);
+      color: var(--white);
+      border: none;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 14.5px;
+      cursor: pointer;
+      transition: background-color 0.18s ease, transform 0.1s ease, opacity 0.18s ease;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background-color: var(--purple-hover);
+    }
+
+    .btn-primary:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    .btn-primary:disabled {
+      cursor: wait;
+      opacity: 0.9;
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background-color: var(--white);
+      color: var(--purple-primary);
+      border: 1.5px solid var(--purple-primary);
+      border-radius: 6px;
+      padding: 9px 18px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background-color 0.16s ease, color 0.16s ease;
+    }
+
+    .btn-outline:hover {
+      background-color: #F6F0FF;
+    }
+
+    .btn-spinner {
+      width: 15px;
+      height: 15px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      border-top-color: #FFFFFF;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      display: none;
+    }
+
+    .is-loading .btn-spinner {
+      display: inline-block;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .inline-purple-link {
+      color: var(--purple-primary);
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      padding: 0;
+      font-size: inherit;
+    }
+
+    .inline-purple-link:hover {
+      color: var(--purple-hover);
+    }
+
+    .field-error {
+      color: var(--crimson-red);
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 6px;
+      min-height: 18px;
+      display: none;
+    }
+
+    .field-error.is-visible {
+      display: block;
+    }
+
+    /* Shared Footer (Screen 1 & Screen 4) */
+    .bc-footer {
+      background-color: var(--purple-primary);
+      color: var(--white);
+      padding: 36px 48px;
+      width: 100%;
+    }
+
+    .bc-footer-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    .bc-footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 14px;
+      font-size: 13px;
+      margin-bottom: 22px;
+    }
+
+    .bc-footer-links a {
+      color: var(--white);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .bc-footer-links a:hover {
+      text-decoration: underline;
+    }
+
+    .bc-footer-sep {
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 12px;
+    }
+
+    .bc-footer-legal {
+      font-size: 12px;
+      line-height: 1.65;
+      color: rgba(255, 255, 255, 0.95);
+    }
+
+    /* =========================================================
+       SCREEN 1: Let's check your details
+       ========================================================= */
+    .s1-header {
+      background-color: var(--purple-primary);
+      height: 76px;
+      display: flex;
+      align-items: center;
+      padding-left: 48px;
+      width: 100%;
+      flex-shrink: 0;
+    }
+
+    .s1-main {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 24px 64px;
+    }
+
+    .s1-container {
+      width: 100%;
+      max-width: 760px;
+    }
+
+    .s1-heading {
+      font-size: 40px;
+      font-weight: 800;
+      color: var(--deep-plum);
+      margin-bottom: 28px;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .s1-pink-box {
+      background-color: var(--pastel-pink);
+      padding: 64px 48px;
+      border-radius: 0;
+    }
+
+    .s1-card {
+      background-color: var(--white);
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 32px 28px;
+      border-radius: 4px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+    }
+
+    .s1-card-text {
+      font-size: 14px;
+      color: var(--text-body);
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--deep-plum);
+      margin-bottom: 6px;
+    }
+
+    .text-input {
+      width: 100%;
+      height: 42px;
+      border: 1.5px solid var(--purple-primary);
+      border-radius: 4px;
+      padding: 0 12px;
+      font-size: 15px;
+      color: var(--deep-plum);
+      background-color: var(--white);
+      outline: none;
+      transition: box-shadow 0.15s ease, border-color 0.15s ease;
+    }
+
+    .text-input:focus {
+      box-shadow: 0 0 0 3px rgba(82, 0, 181, 0.16);
+      border-color: var(--purple-hover);
+    }
+
+    .text-input.is-invalid {
+      border-color: var(--crimson-red);
+      box-shadow: 0 0 0 3px rgba(217, 20, 56, 0.12);
+    }
+
+    .s1-submit-btn {
+      width: 100%;
+      height: 44px;
+      margin-top: 16px;
+    }
+
+    /* =========================================================
+       SCREEN 2: Sign in
+       ========================================================= */
+    .s2-header {
+      background-color: var(--purple-primary);
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      flex-shrink: 0;
+    }
+
+    .s2-split {
+      flex: 1;
+      display: flex;
+      min-height: calc(100vh - 64px);
+      overflow: hidden;
+      background-color: var(--white);
+    }
+
+    .s2-left {
+      flex: 0 0 45%;
+      padding: 64px 48px 64px 8%;
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-start;
+    }
+
+    .s2-form-wrap {
+      width: 100%;
+      max-width: 380px;
+    }
+
+    .s2-heading {
+      font-size: 36px;
+      font-weight: 800;
+      color: var(--deep-plum);
+      margin-bottom: 14px;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .s2-subtitle {
+      font-size: 14px;
+      color: var(--text-body);
+      line-height: 1.5;
+      margin-bottom: 24px;
+    }
+
+    .s2-field-group {
+      margin-bottom: 18px;
+    }
+
+    .password-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .password-input-wrap .text-input {
+      padding-right: 60px;
+    }
+
+    .password-toggle-btn {
+      position: absolute;
+      right: 12px;
+      background: none;
+      border: none;
+      color: var(--purple-primary);
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+      padding: 4px 6px;
+      border-radius: 3px;
+    }
+
+    .password-toggle-btn:hover {
+      background-color: rgba(82, 0, 181, 0.08);
+    }
+
+    .s2-helper {
+      font-size: 13.5px;
+      color: var(--text-body);
+      margin: 14px 0 22px;
+    }
+
+    .s2-signin-btn {
+      padding: 12px 24px;
+      font-size: 14.5px;
+    }
+
+    .s2-goback {
+      margin-top: 22px;
+      font-size: 14px;
+      color: var(--text-body);
+    }
+
+    /* Right Column Collage */
+    .s2-right {
+      flex: 1;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 36px 0 36px 24px;
+      overflow: hidden;
+    }
+
+    .s2-collage {
+      position: relative;
+      width: 100%;
+      max-width: 720px;
+      height: 540px;
+    }
+
+    /* Textured purple strips (z-index: 1) */
+    .collage-purple-top {
+      position: absolute;
+      top: 12px;
+      left: 38px;
+      right: 0;
+      height: 82px;
+      background-color: var(--purple-collage);
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px),
+        radial-gradient(rgba(35, 8, 90, 0.22) 1px, transparent 1px);
+      background-size: 14px 14px, 19px 19px;
+      background-position: 0 0, 7px 9px;
+      z-index: 1;
+    }
+
+    .collage-purple-bottom {
+      position: absolute;
+      bottom: 42px;
+      left: 38px;
+      right: 0;
+      height: 84px;
+      background-color: var(--purple-collage);
+      background-image:
+        radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px),
+        radial-gradient(rgba(35, 8, 90, 0.22) 1px, transparent 1px);
+      background-size: 14px 14px, 19px 19px;
+      background-position: 3px 4px, 11px 13px;
+      z-index: 1;
+    }
+
+    /* Coral-red L-shaped frame wrapping left & bottom-left */
+    .collage-coral-left {
+      position: absolute;
+      top: 72px;
+      left: 0;
+      width: 42px;
+      bottom: 18px;
+      background-color: var(--coral-red);
+      z-index: 1;
+    }
+
+    .collage-coral-bottom {
+      position: absolute;
+      left: 0;
+      bottom: 18px;
+      width: 58%;
+      height: 44px;
+      background-color: var(--coral-red);
+      z-index: 1;
+    }
+
+    /* Deep plum & bright cyan rectangles at bottom-right */
+    .collage-plum-br {
+      position: absolute;
+      right: 0;
+      bottom: 28px;
+      width: 42%;
+      height: 68px;
+      background-color: var(--deep-plum);
+      z-index: 2;
+    }
+
+    .collage-cyan-br {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      width: 33%;
+      height: 36px;
+      background-color: var(--cyan-accent);
+      z-index: 1;
+    }
+
+    /* Hero Photo (z-index: 2) */
+    .collage-photo-wrap {
+      position: absolute;
+      top: 68px;
+      left: 38px;
+      right: 0;
+      bottom: 94px;
+      z-index: 2;
+      overflow: hidden;
+      background-color: #E7DDD3;
+    }
+
+    .collage-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 25%;
+      display: block;
+    }
+
+    /* Foreground 2x2 Lavender Circles (z-index: 3) */
+    .collage-circles {
+      position: absolute;
+      top: -42px;
+      right: -72px;
+      display: grid;
+      grid-template-columns: repeat(2, 134px);
+      grid-template-rows: repeat(2, 134px);
+      gap: 14px;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .collage-circle {
+      width: 134px;
+      height: 134px;
+      border-radius: 50%;
+      background-color: var(--lavender-circle);
+    }
+
+    /* =========================================================
+       SHARED UTILITY BAR & TOP NAV BAR (Screen 3 & Screen 4)
+       ========================================================= */
+    .portal-utility-bar {
+      background-color: var(--white);
+      height: 28px;
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      font-size: 11.5px;
+      color: var(--deep-plum);
+      width: 100%;
+      flex-shrink: 0;
+    }
+
+    .portal-utility-bar strong {
+      font-weight: 700;
+      margin-left: 3px;
+    }
+
+    .portal-nav {
+      background-color: var(--purple-primary);
+      height: 60px;
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      flex-shrink: 0;
+    }
+
+    .portal-nav-left {
+      display: flex;
+      align-items: center;
+      gap: 0;
+    }
+
+    .portal-nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      list-style: none;
+    }
+
+    .portal-nav-link {
+      color: var(--white);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      background: none;
+      border: none;
+      padding: 4px 0;
+      cursor: pointer;
+      position: relative;
+      transition: opacity 0.15s ease;
+    }
+
+    .portal-nav-link:hover {
+      opacity: 0.85;
+    }
+
+    .portal-nav-link.is-active {
+      text-decoration: underline;
+      text-decoration-thickness: 2px;
+      text-underline-offset: 6px;
+    }
+
+    .logout-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.22);
+      color: var(--white);
+      border: none;
+      border-radius: 6px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.16s ease;
+    }
+
+    .logout-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.32);
+    }
+
+    /* =========================================================
+       SCREEN 3: Tests & Results Portal
+       ========================================================= */
+    .s3-main {
+      flex: 1;
+      width: 100%;
+    }
+
+    .s3-hero-wrap {
+      max-width: 820px;
+      margin: 0 auto 36px;
+      position: relative;
+      padding-bottom: 24px;
+    }
+
+    .s3-hero-photo-stage {
+      position: relative;
+      width: 78%;
+      margin-left: auto;
+      height: 290px;
+      overflow: hidden;
+      background-color: #DCE8ED;
+    }
+
+    .s3-hero-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      display: block;
+    }
+
+    /* Mint/Turquoise bar on left side of hero photo */
+    .s3-mint-bar {
+      position: absolute;
+      top: 18px;
+      left: 19.5%;
+      width: 34px;
+      height: 215px;
+      background-color: var(--mint-accent);
+      z-index: 2;
+      opacity: 0.92;
+    }
+
+    /* Subtle yellow 2x2 circles at top-right of hero photo */
+    .s3-yellow-circles {
+      position: absolute;
+      top: -18px;
+      right: 0;
+      display: grid;
+      grid-template-columns: repeat(2, 72px);
+      grid-template-rows: repeat(2, 72px);
+      gap: 6px;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .s3-yellow-circle {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      background-color: rgba(242, 232, 24, 0.85);
+    }
+
+    /* Purple bottom-right edge bar */
+    .s3-purple-bar {
+      position: absolute;
+      bottom: 24px;
+      right: 0;
+      width: 36%;
+      height: 40px;
+      background-color: var(--purple-primary);
+      opacity: 0.92;
+      z-index: 2;
+    }
+
+    /* Overlapping Crimson Red Card */
+    .s3-crimson-card {
+      position: absolute;
+      left: 0;
+      bottom: 12px;
+      max-width: 390px;
+      width: 100%;
+      background-color: var(--crimson-red);
+      color: var(--white);
+      padding: 24px 28px;
+      z-index: 3;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+    }
+
+    .s3-crimson-card h1 {
+      font-size: 26px;
+      font-weight: 800;
+      margin-bottom: 8px;
+      line-height: 1.2;
+    }
+
+    .s3-crimson-card p {
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: rgba(255, 255, 255, 0.96);
+    }
+
+    /* Pastel Pink Dashboard Container */
+    .s3-dashboard {
+      max-width: 660px;
+      margin: 0 auto 48px;
+      background-color: var(--pastel-pink);
+      padding: 36px 48px;
+    }
+
+    .s3-section-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--deep-plum);
+      margin-bottom: 14px;
+    }
+
+    .s3-section-title--spaced {
+      margin-top: 32px;
+    }
+
+    .s3-card {
+      background-color: var(--white);
+      padding: 22px 24px;
+      border-radius: 4px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .s3-upcoming-text {
+      font-size: 13.5px;
+      color: var(--text-body);
+      margin-bottom: 16px;
+    }
+
+    .s3-btn-compact {
+      padding: 10px 18px;
+      font-size: 13px;
+    }
+
+    .s3-prev-grid {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 20px;
+    }
+
+    .s3-test-title-link {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--purple-primary);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      margin-bottom: 8px;
+      display: inline-block;
+    }
+
+    .s3-test-title-link:hover {
+      color: var(--purple-hover);
+    }
+
+    .s3-meta-line {
+      font-size: 13px;
+      color: var(--text-body);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .s3-score-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .s3-score-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--deep-plum);
+      margin-bottom: 8px;
+    }
+
+    .score-ring {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      border: 5px solid var(--purple-primary);
+      background-color: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--deep-plum);
+    }
+
+    .s3-card-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-top: 18px;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .s3-rebook-link {
+      font-size: 12.5px;
+    }
+
+    .s3-bottom-strip {
+      background-color: var(--purple-primary);
+      height: 28px;
+      width: 100%;
+      margin-top: auto;
+      flex-shrink: 0;
+    }
+
+    /* =========================================================
+       SCREEN 4: Full Test Result & Breakdown
+       ========================================================= */
+    .s4-main {
+      flex: 1;
+      width: 100%;
+    }
+
+    .s4-subhead-wrap {
+      max-width: 680px;
+      margin: 0 auto;
+      background-color: var(--white);
+    }
+
+    .s4-info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding: 20px 0 16px;
+      border-bottom: 1px solid var(--border-light);
+      gap: 16px;
+    }
+
+    .s4-info-title {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--deep-plum);
+      margin-bottom: 8px;
+    }
+
+    .s4-info-sub {
+      font-size: 13px;
+      color: var(--text-body);
+      line-height: 1.45;
+    }
+
+    .s4-info-right {
+      text-align: right;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .s4-success-banner {
+      margin: 16px 0;
+      border: 1.5px solid var(--success-green);
+      border-radius: 4px;
+      background-color: var(--white);
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .s4-success-banner.is-hidden {
+      display: none;
+    }
+
+    .s4-success-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-body);
+    }
+
+    .s4-dismiss-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 20px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    .s4-dismiss-btn:hover {
+      background-color: #F2F2F5;
+      color: var(--deep-plum);
+    }
+
+    /* 5 Equal-width Sub-Navigation Tabs */
+    .s4-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    .s4-tab {
+      background: var(--white);
+      border: none;
+      border-top: 3px solid transparent;
+      padding: 12px 6px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--purple-primary);
+      text-align: center;
+      cursor: pointer;
+      line-height: 1.25;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background-color 0.15s ease;
+    }
+
+    .s4-tab:hover:not(.is-active) {
+      background-color: #FBF7FF;
+    }
+
+    .s4-tab.is-active {
+      background-color: var(--pastel-pink);
+      border-top: 3px solid var(--purple-primary);
+      color: var(--deep-plum);
+    }
+
+    /* Main Pastel Pink Container */
+    .s4-pink-container {
+      max-width: 680px;
+      margin: 0 auto 48px;
+      background-color: var(--pastel-pink);
+      padding: 32px 48px 40px;
+    }
+
+    .s4-pink-container.is-payments {
+      padding: 36px 48px;
+    }
+
+    .s4-tab-panel {
+      display: none;
+    }
+
+    .s4-tab-panel.is-active {
+      display: block;
+      animation: screenFadeIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Tab 1: Date & location */
+    .s4-dl-heading {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--deep-plum);
+      margin-bottom: 18px;
+      line-height: 1.2;
+    }
+
+    .s4-dl-card {
+      background-color: var(--white);
+      padding: 24px;
+      border-radius: 3px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .s4-dl-line {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-size: 12.5px;
+      color: var(--deep-plum);
+      line-height: 1.4;
+    }
+
+    .s4-dl-line + .s4-dl-line {
+      margin-top: 6px;
+    }
+
+    .s4-dl-subline {
+      font-size: 12px;
+      color: #4A4A5A;
+      margin-top: 3px;
+      padding-left: 24px;
+    }
+
+    .s4-dl-highlight {
+      background-color: var(--pastel-pink);
+      padding: 10px 14px;
+      margin: 12px 0 14px;
+      border-radius: 2px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .s4-dl-highlight-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--deep-plum);
+    }
+
+    .s4-dl-highlight-row strong {
+      font-weight: 700;
+    }
+
+    .s4-dl-highlight-row em {
+      font-style: italic;
+      font-weight: 400;
+    }
+
+    .s4-dl-venue-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+    }
+
+    .s4-dl-venue-left {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .s4-dl-venue-icon {
+      margin-top: 2px;
+      flex-shrink: 0;
+    }
+
+    .s4-dl-venue-name {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--deep-plum);
+      line-height: 1.4;
+    }
+
+    .s4-dl-venue-addr {
+      font-size: 11.5px;
+      color: #4A4A5A;
+      line-height: 1.45;
+      margin-top: 2px;
+    }
+
+    .s4-dl-map-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--purple-primary);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .s4-dl-map-link:hover {
+      color: var(--purple-hover);
+    }
+
+    .s4-dl-divider {
+      border: none;
+      border-top: 1px solid #EAEAEA;
+      margin: 22px 0;
+    }
+
+    /* Tab 2: Test Taker */
+    .s4-tt-heading {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--deep-plum);
+      margin-bottom: 14px;
+      line-height: 1.25;
+    }
+
+    .s4-tt-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .s4-tt-row {
+      display: flex;
+      align-items: flex-start;
+      font-size: 12px;
+      color: var(--deep-plum);
+      line-height: 1.75;
+    }
+
+    .s4-tt-label {
+      flex: 0 0 38%;
+      padding-right: 12px;
+    }
+
+    .s4-tt-value {
+      flex: 1;
+      word-break: break-word;
+    }
+
+    .s4-tt-divider {
+      border: none;
+      border-top: 2px dotted var(--purple-dotted);
+      margin: 24px 0;
+    }
+
+    /* Tab 4: Recognising Organisations */
+    .s4-ro-container {
+      font-size: 12px;
+      color: var(--deep-plum);
+      line-height: 1.55;
+    }
+
+    .s4-ro-note {
+      border-left: 3px solid var(--purple-primary);
+      padding-left: 14px;
+      margin-bottom: 24px;
+    }
+
+    .s4-ro-note p + p {
+      margin-top: 10px;
+    }
+
+    .s4-ro-heading {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--deep-plum);
+      margin-bottom: 10px;
+      line-height: 1.25;
+    }
+
+    .s4-ro-list {
+      margin: 8px 0 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .s4-ro-warning {
+      border: 1.5px solid #E06C62;
+      border-radius: 3px;
+      padding: 12px 16px;
+      margin-bottom: 24px;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .s4-ro-warning svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .s4-ro-status {
+      border-left: 3px solid var(--purple-primary);
+      padding-left: 12px;
+      margin-bottom: 20px;
+    }
+
+    .s4-ro-btn {
+      padding: 10px 18px;
+      font-size: 12.5px;
+      border-radius: 4px;
+    }
+
+    /* Tab 5: Payments */
+    .s4-pay-note {
+      border-left: 3px solid var(--purple-primary);
+      padding-left: 12px;
+      font-size: 12.5px;
+      color: var(--deep-plum);
+      line-height: 1.5;
+    }
+
+    .s4-dotted-divider {
+      border: none;
+      border-top: 2px dotted var(--purple-dotted);
+      margin: 28px 0;
+    }
+
+    /* Overall Band Score Hero */
+    .s4-overall-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .s4-overall-label {
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--deep-plum);
+    }
+
+    .score-ring--s4 {
+      width: 66px;
+      height: 66px;
+      font-size: 21px;
+    }
+
+    .s4-overall-anchor-wrap {
+      text-align: right;
+    }
+
+    .s4-overall-anchor {
+      font-size: 13px;
+      line-height: 1.35;
+      display: inline-block;
+    }
+
+    .s4-callout-card {
+      position: relative;
+      background-color: var(--white);
+      border-radius: 4px;
+      padding: 20px 24px;
+      margin-top: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .s4-callout-card::before {
+      content: "";
+      position: absolute;
+      top: -9px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 0;
+      height: 0;
+      border-left: 9px solid transparent;
+      border-right: 9px solid transparent;
+      border-bottom: 9px solid var(--white);
+    }
+
+    .s4-callout-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--deep-plum);
+      margin-bottom: 8px;
+    }
+
+    .s4-callout-desc {
+      font-size: 13px;
+      color: var(--text-body);
+      line-height: 1.55;
+    }
+
+    /* Action Cards */
+    .s4-action-card {
+      background-color: var(--white);
+      border-radius: 4px;
+      padding: 22px 24px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .s4-action-card h2 {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--deep-plum);
+      margin-bottom: 6px;
+    }
+
+    .s4-action-sub {
+      font-size: 13px;
+      color: var(--text-body);
+      margin-bottom: 14px;
+    }
+
+    .s4-icon-links {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .s4-icon-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--purple-primary);
+      font-size: 13.5px;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 2px;
+      background: none;
+      border: none;
+      padding: 0;
+      cursor: pointer;
+      width: fit-content;
+    }
+
+    .s4-icon-link:hover {
+      color: var(--purple-hover);
+    }
+
+    /* Full Score Summary */
+    .s4-section-heading {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--deep-plum);
+      margin-bottom: 16px;
+    }
+
+    .s4-score-bars {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .s4-score-bar {
+      background-color: var(--white);
+      border-radius: 4px;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    .s4-score-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--deep-plum);
+    }
+
+    .s4-score-bar--overall .s4-score-bar-left {
+      font-weight: 800;
+    }
+
+    .s4-score-bar-val {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--deep-plum);
+    }
+
+    /* Detailed Scores Explained */
+    .s4-explained-heading {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--deep-plum);
+      margin-bottom: 18px;
+    }
+
+    .s4-skill-block {
+      margin-bottom: 28px;
+    }
+
+    .s4-skill-block:last-of-type {
+      margin-bottom: 0;
+    }
+
+    .s4-skill-header {
+      background-color: var(--white);
+      border-radius: 4px;
+      padding: 11px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+      margin-bottom: 14px;
+    }
+
+    .s4-skill-desc {
+      font-size: 13px;
+      color: var(--text-body);
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+
+    .s4-improve-box {
+      border-left: 3px solid var(--purple-primary);
+      padding-left: 14px;
+    }
+
+    .s4-improve-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--deep-plum);
+      margin-bottom: 4px;
+    }
+
+    .s4-improve-text {
+      font-size: 13px;
+      color: var(--text-body);
+      line-height: 1.6;
+    }
+
+    .s4-back-to-top {
+      font-size: 13px;
+    }
+
+    /* Toast notification */
+    .toast-notification {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background-color: var(--deep-plum);
+      color: var(--white);
+      padding: 12px 18px;
+      border-radius: 6px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(35, 8, 90, 0.28);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 999;
+      opacity: 0;
+      transform: translateY(12px);
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .toast-notification.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* =========================================================
+       PDF VIEWER MODAL (Chrome Built-in PDF Viewer Style)
+       ========================================================= */
+    .pdf-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 1000;
+    }
+
+    .pdf-modal-backdrop.is-open {
+      display: flex;
+      animation: pdfModalFadeIn 0.2s ease forwards;
+    }
+
+    @keyframes pdfModalFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .pdf-modal {
+      width: 100%;
+      max-width: 820px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      border-radius: 6px;
+      overflow: hidden;
+      background-color: #525659;
+      box-shadow: 0 22px 54px rgba(0, 0, 0, 0.5);
+    }
+
+    .pdf-modal-toolbar {
+      background-color: #323639;
+      height: 48px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #FFFFFF;
+      flex-shrink: 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .pdf-toolbar-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #F1F3F4;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .pdf-toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .pdf-toolbar-btn {
+      width: 34px;
+      height: 34px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: #F1F3F4;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .pdf-toolbar-btn:hover {
+      background-color: rgba(255, 255, 255, 0.14);
+    }
+
+    .pdf-modal-body {
+      background-color: #525659;
+      padding: 24px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .pdf-modal-img {
+      width: 100%;
+      height: auto;
+      display: block;
+      background-color: #FFFFFF;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+      border-radius: 2px;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 900px) {
+      .s2-split {
+        flex-direction: column;
+      }
+      .s2-left {
+        flex: none;
+        padding: 40px 24px;
+        justify-content: center;
+      }
+      .s2-right {
+        min-height: 400px;
+        padding: 16px 0 32px 16px;
+      }
+      .s2-collage {
+        height: 380px;
+      }
+      .collage-circles {
+        grid-template-columns: repeat(2, 96px);
+        grid-template-rows: repeat(2, 96px);
+        right: -42px;
+        top: -24px;
+      }
+      .collage-circle {
+        width: 96px;
+        height: 96px;
+      }
+    }
+
+    @media (max-width: 720px) {
+      .s1-header {
+        padding-left: 24px;
+      }
+      .s1-heading {
+        font-size: 32px;
+      }
+      .s1-pink-box {
+        padding: 36px 20px;
+      }
+      .bc-footer {
+        padding: 28px 24px;
+      }
+      .portal-utility-bar {
+        padding: 0 16px;
+      }
+      .portal-nav {
+        padding: 0 16px;
+      }
+      .portal-nav-links {
+        display: none;
+      }
+      .s3-hero-photo-stage {
+        width: 100%;
+        height: 230px;
+      }
+      .s3-crimson-card {
+        position: relative;
+        max-width: none;
+        bottom: 0;
+      }
+      .s3-dashboard,
+      .s4-pink-container,
+      .s4-pink-container.is-payments {
+        padding: 28px 20px;
+      }
+      .s4-dl-venue-row {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .s4-tt-row {
+        flex-direction: column;
+        margin-bottom: 6px;
+      }
+      .s4-tt-label {
+        flex: none;
+        font-weight: 700;
+      }
+      .s4-subhead-wrap {
+        padding: 0 16px;
+      }
+      .s4-info-row {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .s4-info-right {
+        text-align: left;
+      }
+      .s4-overall-row {
+        grid-template-columns: 1fr;
+        text-align: center;
+        justify-items: center;
+      }
+      .s4-overall-anchor-wrap {
+        text-align: center;
+      }
+      .s4-tabs {
+        font-size: 11px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =========================================================
+       SCREEN 1: Let's check your details
+       ========================================================= -->
+  <div id="screen-1" class="screen is-active" aria-label="Email check screen">
+    <header class="s1-header">
+      <a href="#screen-1" class="bc-lockup" aria-label="British Council IELTS" onclick="return false;">
+        <span class="bc-logo">
+          <svg viewBox="0 0 176 52" height="32" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="BRITISH COUNCIL">
+            <circle cx="13" cy="14" r="11" fill="#FFFFFF" />
+            <circle cx="38" cy="14" r="11" fill="#FFFFFF" />
+            <circle cx="13" cy="38" r="11" fill="#FFFFFF" />
+            <circle cx="38" cy="38" r="11" fill="#FFFFFF" />
+            <text x="58" y="23" fill="#FFFFFF" font-family="Source Sans 3, Inter, Arial, sans-serif" font-size="21" font-weight="800" letter-spacing="0.4">BRITISH</text>
+            <text x="58" y="47" fill="#FFFFFF" font-family="Source Sans 3, Inter, Arial, sans-serif" font-size="21" font-weight="800" letter-spacing="0.4">COUNCIL</text>
+          </svg>
+        </span>
+        <span class="ielts-wordmark ielts-wordmark--s1">IELTS<sup class="ielts-tm">™</sup></span>
+      </a>
+    </header>
+
+    <main class="s1-main">
+      <div class="s1-container">
+        <h1 class="s1-heading">Let's check your details</h1>
+
+        <section class="s1-pink-box" aria-label="Email verification">
+          <div class="s1-card">
+            <p class="s1-card-text">
+              You need an account to continue. Enter your email address to create an account or log in to your existing account.
+            </p>
+
+            <form id="s1-form" novalidate>
+              <div>
+                <label for="s1-email" class="form-label">E-mail address:</label>
+                <input
+                  type="email"
+                  id="s1-email"
+                  class="text-input"
+                  autocomplete="email"
+                  aria-describedby="s1-email-error"
+                  required
+                />
+                <p id="s1-email-error" class="field-error" role="alert" aria-live="polite"></p>
+              </div>
+
+              <button type="submit" id="s1-submit-btn" class="btn-primary s1-submit-btn">
+                <span class="btn-spinner" aria-hidden="true"></span>
+                <span class="btn-label">Check email address</span>
+              </button>
+            </form>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="bc-footer">
+      <div class="bc-footer-inner">
+        <nav class="bc-footer-links" aria-label="Footer links">
+          <a href="#terms" data-toast="Terms of use (Preview)">Terms of use</a>
+          <span class="bc-footer-sep" aria-hidden="true">|</span>
+          <a href="#accessibility" data-toast="Accessibility statement (Preview)">Accessibility</a>
+          <span class="bc-footer-sep" aria-hidden="true">|</span>
+          <a href="#privacy" data-toast="Privacy and cookies (Preview)">Privacy and cookies</a>
+          <span class="bc-footer-sep" aria-hidden="true">|</span>
+          <a href="#data-protection" data-toast="Data Protection (Preview)">Data Protection</a>
+        </nav>
+        <div class="bc-footer-legal">
+          <p>&copy; 2026 British Council</p>
+          <p>The United Kingdom's international organisation for cultural relations and educational opportunities.</p>
+          <p>A registered charity: 209131 (England and Wales) SC037733 (Scotland).</p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- =========================================================
+       SCREEN 2: Sign in
+       ========================================================= -->
+  <div id="screen-2" class="screen" aria-label="Sign in screen">
+    <header class="s2-header">
+      <a href="#screen-2" class="bc-lockup" aria-label="British Council IELTS" onclick="return false;">
+        <span class="bc-logo">
+          <svg viewBox="0 0 176 52" height="30" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="BRITISH COUNCIL">
+            <circle cx="13" cy="14" r="11" fill="#FFFFFF" />
+            <circle cx="38" cy="14" r="11" fill="#FFFFFF" />
+            <circle cx="13" cy="38" r="11" fill="#FFFFFF" />
+            <circle cx="38" cy="38" r="11" fill="#FFFFFF" />
+            <text x="58" y="23" fill="#FFFFFF" font-family="Source Sans 3, Inter, Arial, sans-serif" font-size="21" font-weight="800" letter-spacing="0.4">BRITISH</text>
+            <text x="58" y="47" fill="#FFFFFF" font-family="Source Sans 3, Inter, Arial, sans-serif" font-size="21" font-weight="800" letter-spacing="0.4">COUNCIL</text>
+          </svg>
+        </span>
+        <span class="ielts-wordmark ielts-wordmark--s2">IELTS<sup class="ielts-tm">™</sup></span>
+      </a>
+    </header>
+
+    <main class="s2-split">
+      <section class="s2-left" aria-labelledby="s2-heading">
+        <div class="s2-form-wrap">
+          <h1 id="s2-heading" class="s2-heading">Sign in</h1>
+
+          <p class="s2-subtitle">
+            If you don't have a <button type="button" class="inline-purple-link" data-toast="British Council account registration is disabled in this preview.">British Council account</button> you can
+            <button type="button" class="inline-purple-link" data-toast="Account registration is disabled in this preview.">register</button> now. It's quick, easy and free.
+          </p>
+
+          <form id="s2-form" novalidate>
+            <div class="s2-field-group">
+              <label for="s2-email" class="form-label">Email address</label>
+              <input
+                type="email"
+                id="s2-email"
+                class="text-input"
+                autocomplete="email"
+                required
+              />
+            </div>
+
+            <div class="s2-field-group">
+              <label for="s2-password" class="form-label">Password</label>
+              <div class="password-input-wrap">
+                <input
+                  type="password"
+                  id="s2-password"
+                  class="text-input"
+                  autocomplete="current-password"
+                  aria-describedby="s2-auth-error"
+                  required
+                />
+                <button
+                  type="button"
+                  id="s2-toggle-pw"
+                  class="password-toggle-btn"
+                  aria-label="Show password"
+                  aria-pressed="false"
+                >
+                  Show
+                </button>
+              </div>
+              <p id="s2-auth-error" class="field-error" role="alert" aria-live="polite"></p>
+            </div>
+
+            <p class="s2-helper">
+              If you've forgotten your password, you can
+              <button type="button" class="inline-purple-link" data-toast="Password reset link sent (Preview).">reset</button> it.
+            </p>
+
+            <button type="submit" id="s2-submit-btn" class="btn-primary s2-signin-btn">
+              <span class="btn-spinner" aria-hidden="true"></span>
+              <span class="btn-label">Sign in</span>
+            </button>
+          </form>
+
+          <p class="s2-goback">
+            If you're not ready, you can
+            <button type="button" id="s2-goback-btn" class="inline-purple-link">go back</button>.
+          </p>
+        </div>
+      </section>
+
+      <section class="s2-right" aria-hidden="true">
+        <div class="s2-collage">
+          <!-- Background geometric & textured blocks (z-index: 1) -->
+          <div class="collage-purple-top"></div>
+          <div class="collage-purple-bottom"></div>
+          <div class="collage-coral-left"></div>
+          <div class="collage-coral-bottom"></div>
+          <div class="collage-cyan-br"></div>
+
+          <!-- Hero Photograph (z-index: 2) -->
+          <div class="collage-photo-wrap">
+            <img
+              src="https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=1200&q=85"
+              alt="Smiling friends and family in a warm indoor setting"
+              class="collage-photo"
+              loading="eager"
+            />
+          </div>
+
+          <div class="collage-plum-br"></div>
+
+          <!-- Foreground 2x2 Lavender Circles (z-index: 3) -->
+          <div class="collage-circles">
+            <span class="collage-circle"></span>
+            <span class="collage-circle"></span>
+            <span class="collage-circle"></span>
+            <span class="collage-circle"></span>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- =========================================================
+       SCREEN 3: Tests & Results Portal (Score 8.0)
+       ========================================================= -->
+  <div id="screen-3" class="screen" aria-label="Tests and Results portal">
+    <div class="portal-utility-bar">Hello <strong>Ngoc Thai Luong</strong></div>
+    <header class="portal-nav">
+      <div class="portal-nav-left">
+        <a href="#screen-3" class="bc-lockup bc-lockup--portal" aria-label="British Council IELTS" onclick="return false;">
+          <span class="bc-logo">
+            <svg viewBox="0 0 176 52" height="28" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="BRITISH COUNCIL">
+              <circle cx="13" cy="14" r="11" fill="#FFFFFF" />
+              <circle cx="38" cy="14" r="11" fill="#FFFFFF" />
+              <circle cx="13" cy="38" r="11" fill="#FFFFFF" />
+              <circle cx="38" cy="38" r="11" fill="#FFFFFF" />
+              <text x="58" y="23" fill="#FFFFFF" font-family="Source Sans 3, Inter, Arial, sans-serif" font-size="21" font-weight="800" letter-spacing="0.4">BRITISH</text>
+              <text x="58" y="47" fill="#FFFFFF" font-family="Source Sans 3, Inter, Arial, sans-serif" font-size="21" font-weight="800" letter-spacing="0.4">COUNCIL</text>
+            </svg>
+          </span>
+          <span class="ielts-wordmark ielts-wordmark--portal">IELTS<sup class="ielts-tm">™</sup></span>
+        </a>
+
+        <nav aria-label="Portal navigation">
+          <ul class="portal-nav-links">
+            <li><button type="button" class="portal-nav-link is-active" data-nav="tests">Tests &amp; results</button></li>
+            <li><button type="button" class="portal-nav-link" data-toast="Book new test (Preview)">Book new test</button></li>
+            <li><button type="button" class="portal-nav-link" data-toast="Preparation resources (Preview)">Preparation</button></li>
+            <li><button type="button" class="portal-nav-link" data-toast="Help &amp; contact (Preview)">Help &amp; contact</button></li>
+            <li><button type="button" class="portal-nav-link" data-toast="Signed in as luongngocthai2811@gmail.com">My account</button></li>
+          </ul>
+        </nav>
+      </div>
+
+      <button type="button" class="logout-btn js-logout-btn">
+        <span class="btn-spinner" aria-hidden="true"></span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+          <polyline points="16 17 21 12 16 7"/>
+          <line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+        <span>Log out</span>
+      </button>
+    </header>
+
+    <main class="s3-main">
+      <!-- Hero Banner Section -->
+      <section class="s3-hero-wrap" aria-label="Tests and Results banner">
+        <div class="s3-mint-bar" aria-hidden="true"></div>
+
+        <div class="s3-hero-photo-stage">
+          <img
+            src="https://images.unsplash.com/photo-1626863905121-3b0c0ed7b94c?auto=format&fit=crop&w=1200&q=85"
+            alt="Smiling woman wearing headphones in a bright room"
+            class="s3-hero-photo"
+            loading="eager"
+          />
+          <div class="s3-yellow-circles" aria-hidden="true">
+            <span class="s3-yellow-circle"></span>
+            <span class="s3-yellow-circle"></span>
+            <span class="s3-yellow-circle"></span>
+            <span class="s3-yellow-circle"></span>
+          </div>
+        </div>
+
+        <div class="s3-purple-bar" aria-hidden="true"></div>
+
+        <div class="s3-crimson-card">
+          <h1>Tests &amp; Results</h1>
+          <p>
+            Your Test Taker portal will help you prepare for your test, manage your bookings, get your results, and use your IELTS score to continue your journey with the English language.
+          </p>
+        </div>
+      </section>
+
+      <!-- Pastel Pink Dashboard Container -->
+      <section class="s3-dashboard" aria-label="Your tests and scores">
+        <h2 class="s3-section-title">Your upcoming tests</h2>
+        <div class="s3-card">
+          <p class="s3-upcoming-text">You don't have any upcoming tests</p>
+          <button type="button" class="btn-primary s3-btn-compact" data-toast="Book a new test (Preview)">
+            Book a new test
+          </button>
+        </div>
+
+        <h2 class="s3-section-title s3-section-title--spaced">Your previous tests &amp; scores</h2>
+        <div class="s3-card">
+          <div class="s3-prev-grid">
+            <div>
+              <button type="button" class="s3-test-title-link js-see-full-result">IELTS Academic</button>
+              <div class="s3-meta-line">17 September 2026</div>
+              <div class="s3-meta-line">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5200B5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+                  <line x1="8" y1="21" x2="16" y2="21"/>
+                  <line x1="12" y1="17" x2="12" y2="21"/>
+                </svg>
+                <span>IELTS on computer</span>
+              </div>
+              <div class="s3-meta-line">Hanoi</div>
+            </div>
+
+            <div class="s3-score-col">
+              <span class="s3-score-label">You scored</span>
+              <div id="s3-score-ring" class="score-ring">8.0</div>
+            </div>
+          </div>
+
+          <div class="s3-card-bottom">
+            <button type="button" id="s3-see-result-btn" class="btn-primary s3-btn-compact js-see-full-result">
+              <span class="btn-spinner" aria-hidden="true"></span>
+              <span class="btn-label">See full result</span>
+            </button>
+
+            <button type="button" class="inline-purple-link s3-rebook-link" data-toast="Rebooking options (Preview)">
+              Rebook this test with different dates
+            </button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div class="s3-bottom-strip" aria-hidden="true"></div>
+  </div>
+
+  <!-- =========================================================
+       SCREEN 4: Full Test Result & Breakdown Page
+       ========================================================= -->
+  <div id="screen-4" class="screen" aria-label="Full test result and breakdown">
+    <div class="portal-utility-bar" id="s4-top">Hello <strong>Ngoc Thai Luong</strong></div>
+    <header class="portal-nav">
+      <div class="portal-nav-left">
+        <a href="#screen-3" class="bc-lockup bc-lockup--portal js-go-screen-3" aria-label="British Council IELTS">
+          <span class="bc-logo">
+            <svg viewBox="0 0 176 52" height="28" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="BRITISH COUNCIL">
+              <circle cx="13" cy="14" r="11" fill="#FFFFFF" />
+              <circle cx="38" cy="14" r="11" fill="#FFFFFF" />
+              <circle cx="13" cy="38" r="11" fill="#FFFFFF" />
+              <circle cx="38" cy="38" r="11" fill="#FFFFFF" />
+              <text x="58" y="23" fill="#FFFFFF" font-family="Source Sans 3, Inter, Arial, sans-serif" font-size="21" font-weight="800" letter-spacing="0.4">BRITISH</text>
+              <text x="58" y="47" fill="#FFFFFF" font-family="Source Sans 3, Inter, Arial, sans-serif" font-size="21" font-weight="800" letter-spacing="0.4">COUNCIL</text>
+            </svg>
+          </span>
+          <span class="ielts-wordmark ielts-wordmark--portal">IELTS<sup class="ielts-tm">™</sup></span>
+        </a>
+
+        <nav aria-label="Portal navigation">
+          <ul class="portal-nav-links">
+            <li><button type="button" class="portal-nav-link is-active js-go-screen-3">Tests &amp; results</button></li>
+            <li><button type="button" class="portal-nav-link" data-toast="Book new test (Preview)">Book new test</button></li>
+            <li><button type="button" class="portal-nav-link" data-toast="Preparation resources (Preview)">Preparation</button></li>
+            <li><button type="button" class="portal-nav-link" data-toast="Help &amp; contact (Preview)">Help &amp; contact</button></li>
+            <li><button type="button" class="portal-nav-link" data-toast="Signed in as luongngocthai2811@gmail.com">My account</button></li>
+          </ul>
+        </nav>
+      </div>
+
+      <button type="button" class="logout-btn js-logout-btn">
+        <span class="btn-spinner" aria-hidden="true"></span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+          <polyline points="16 17 21 12 16 7"/>
+          <line x1="21" y1="12" x2="9" y2="12"/>
+        </svg>
+        <span>Log out</span>
+      </button>
+    </header>
+
+    <main class="s4-main">
+      <!-- Candidate Sub-Header & Status Banner -->
+      <div class="s4-subhead-wrap">
+        <div class="s4-info-row">
+          <div>
+            <div class="s4-info-title">IELTS Academic: 17 September 2026</div>
+            <div class="s4-info-sub">Ngoc Thai Luong</div>
+            <div class="s4-info-sub">British Council Hanoi</div>
+          </div>
+          <div class="s4-info-right">
+            <div>Reference: A3-VN002-A-15252038</div>
+            <div>TRF number: 26VN537446LUON002A</div>
+          </div>
+        </div>
+
+        <div id="s4-success-banner" class="s4-success-banner" role="status">
+          <div class="s4-success-left">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2E9E75" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="m9 12 2 2 4-4"/>
+            </svg>
+            <span>Your results are now available.</span>
+          </div>
+          <button type="button" id="s4-dismiss-banner" class="s4-dismiss-btn" aria-label="Dismiss notification">&times;</button>
+        </div>
+
+        <!-- 5 Equal-Width Sub-Navigation Tabs -->
+        <div class="s4-tabs" role="tablist" aria-label="Test details tabs">
+          <button type="button" class="s4-tab" role="tab" id="tab-btn-date-location" data-tab="date-location" aria-controls="tab-panel-date-location" aria-selected="false">Date &amp; location</button>
+          <button type="button" class="s4-tab" role="tab" id="tab-btn-test-taker" data-tab="test-taker" aria-controls="tab-panel-test-taker" aria-selected="false">Test Taker</button>
+          <button type="button" class="s4-tab is-active" role="tab" id="tab-btn-results" data-tab="results" aria-controls="tab-panel-results" aria-selected="true">Results</button>
+          <button type="button" class="s4-tab" role="tab" id="tab-btn-recognising-orgs" data-tab="recognising-orgs" aria-controls="tab-panel-recognising-orgs" aria-selected="false">Recognising<br>Organisations</button>
+          <button type="button" class="s4-tab" role="tab" id="tab-btn-payments" data-tab="payments" aria-controls="tab-panel-payments" aria-selected="false">Payments</button>
+        </div>
+      </div>
+
+      <!-- Main Pastel Pink Container -->
+      <div id="s4-pink-container" class="s4-pink-container">
+        <!-- TAB 1: Date & location -->
+        <div id="tab-panel-date-location" class="s4-tab-panel" role="tabpanel" aria-labelledby="tab-btn-date-location">
+          <h2 class="s4-dl-heading">IELTS Academic</h2>
+
+          <div class="s4-dl-card">
+            <!-- Block 1: Listening, Reading & Writing -->
+            <div>
+              <div class="s4-dl-line">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5200B5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+                  <line x1="8" y1="21" x2="16" y2="21"/>
+                  <line x1="12" y1="17" x2="12" y2="21"/>
+                </svg>
+                <span><strong>Listening and Reading</strong> on computer</span>
+              </div>
+              <div class="s4-dl-line">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5200B5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+                  <line x1="8" y1="21" x2="16" y2="21"/>
+                  <line x1="12" y1="17" x2="12" y2="21"/>
+                </svg>
+                <span><strong>Writing</strong> on computer</span>
+              </div>
+
+              <div class="s4-dl-highlight">
+                <div class="s4-dl-highlight-row">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#23085A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                    <line x1="16" y1="2" x2="16" y2="6"/>
+                    <line x1="8" y1="2" x2="8" y2="6"/>
+                    <line x1="3" y1="10" x2="21" y2="10"/>
+                  </svg>
+                  <span><strong>17 September 2026</strong></span>
+                </div>
+                <div class="s4-dl-highlight-row">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#23085A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polyline points="12 6 12 12 16 14"/>
+                  </svg>
+                  <span><strong>09:00 - 11:45</strong> <em>(please arrive at 08:00)</em></span>
+                </div>
+              </div>
+
+              <div class="s4-dl-venue-row">
+                <div class="s4-dl-venue-left">
+                  <svg class="s4-dl-venue-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#23085A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="4" y="2" width="16" height="20" rx="1"/>
+                    <path d="M9 22v-4h6v4"/>
+                    <path d="M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/>
+                  </svg>
+                  <div>
+                    <div class="s4-dl-venue-name">LANCASTER</div>
+                    <div class="s4-dl-venue-addr">3rd Floor, Lancaster Luminaire Building, 1152-1154 Lang Street, Hanoi</div>
+                  </div>
+                </div>
+                <button type="button" class="s4-dl-map-link" data-toast="Opening map: Lancaster Luminaire Building, 1152-1154 Lang Street, Hanoi">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5200B5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                    <circle cx="12" cy="10" r="3"/>
+                  </svg>
+                  <span>View on map</span>
+                </button>
+              </div>
+            </div>
+
+            <hr class="s4-dl-divider" />
+
+            <!-- Block 2: Speaking -->
+            <div>
+              <div class="s4-dl-line">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#5200B5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                  <circle cx="12" cy="7" r="4"/>
+                </svg>
+                <span><strong>Speaking</strong></span>
+              </div>
+              <div class="s4-dl-subline">live with an Examiner</div>
+
+              <div class="s4-dl-highlight">
+                <div class="s4-dl-highlight-row">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#23085A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+                    <line x1="16" y1="2" x2="16" y2="6"/>
+                    <line x1="8" y1="2" x2="8" y2="6"/>
+                    <line x1="3" y1="10" x2="21" y2="10"/>
+                  </svg>
+                  <span><strong>17 September 2026</strong></span>
+                </div>
+                <div class="s4-dl-highlight-row">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#23085A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="10"/>
+                    <polyline points="12 6 12 12 16 14"/>
+                  </svg>
+                  <span><strong>14:20 - 14:40</strong> <em>(please arrive at 14:00)</em></span>
+                </div>
+              </div>
+
+              <div class="s4-dl-venue-row">
+                <div class="s4-dl-venue-left">
+                  <svg class="s4-dl-venue-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#23085A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="4" y="2" width="16" height="20" rx="1"/>
+                    <path d="M9 22v-4h6v4"/>
+                    <path d="M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/>
+                  </svg>
+                  <div>
+                    <div class="s4-dl-venue-name">LANCASTER</div>
+                    <div class="s4-dl-venue-addr">3rd Floor, Lancaster Luminaire Building, 1152-1154 Lang Street, Hanoi</div>
+                  </div>
+                </div>
+                <button type="button" class="s4-dl-map-link" data-toast="Opening map: Lancaster Luminaire Building, 1152-1154 Lang Street, Hanoi">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#5200B5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                    <circle cx="12" cy="10" r="3"/>
+                  </svg>
+                  <span>View on map</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: Test Taker -->
+        <div id="tab-panel-test-taker" class="s4-tab-panel" role="tabpanel" aria-labelledby="tab-btn-test-taker">
+          <section aria-label="Candidate summary">
+            <h2 class="s4-tt-heading">This test was taken by:</h2>
+            <div class="s4-tt-grid">
+              <div class="s4-tt-row">
+                <div class="s4-tt-label">Name:</div>
+                <div class="s4-tt-value">Ngoc Thai Luong</div>
+              </div>
+              <div class="s4-tt-row">
+                <div class="s4-tt-label">Date of Birth:</div>
+                <div class="s4-tt-value">28 November 2008</div>
+              </div>
+              <div class="s4-tt-row">
+                <div class="s4-tt-label">Sex:</div>
+                <div class="s4-tt-value">Male</div>
+              </div>
+              <div class="s4-tt-row">
+                <div class="s4-tt-label">Email address:</div>
+                <div class="s4-tt-value">luongngocthai2811@gmail.com</div>
+              </div>
+            </div>
+          </section>
+
+          <hr class="s4-tt-divider" />
+
+          <section aria-label="Contact details">
+            <h2 class="s4-tt-heading">Contact details:</h2>
+            <div class="s4-tt-grid">
+              <div class="s4-tt-row">
+                <div class="s4-tt-label">Address:</div>
+                <div class="s4-tt-value">100000<br>Hanoi, 100000<br>Vietnam</div>
+              </div>
+              <div class="s4-tt-row">
+                <div class="s4-tt-label">Mobile telephone number:</div>
+                <div class="s4-tt-value">+84849004297</div>
+              </div>
+            </div>
+          </section>
+
+          <hr class="s4-tt-divider" />
+
+          <section aria-label="Identification details">
+            <h2 class="s4-tt-heading">Identification details:</h2>
+            <div class="s4-tt-grid">
+              <div class="s4-tt-row">
+                <div class="s4-tt-label">Passport number:</div>
+                <div class="s4-tt-value">033208000171</div>
+              </div>
+              <div class="s4-tt-row">
+                <div class="s4-tt-label">Passport expiry date:</div>
+                <div class="s4-tt-value">28 November 2033</div>
+              </div>
+              <div class="s4-tt-row">
+                <div class="s4-tt-label">Issuing authority:</div>
+                <div class="s4-tt-value">CUC CANH SAT QUAN LY HANH CHINH VE TRAT TU XA HOI</div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- TAB 3: Results -->
+        <div id="tab-panel-results" class="s4-tab-panel is-active" role="tabpanel" aria-labelledby="tab-btn-results">
+          <!-- Overall Band Score Hero -->
+        <section aria-label="Overall band score">
+          <div class="s4-overall-row">
+            <div class="s4-overall-label">Your overall band score</div>
+            <div id="s4-score-ring" class="score-ring score-ring--s4">8.0</div>
+            <div class="s4-overall-anchor-wrap">
+              <a href="#full-score-section" class="inline-purple-link s4-overall-anchor">
+                View full scores and<br>explanation
+              </a>
+            </div>
+          </div>
+
+          <div class="s4-callout-card">
+            <div class="s4-callout-title">This means you're a "Very Good User"</div>
+            <p class="s4-callout-desc">
+              The test taker has a fully operational command of the language with only occasional unsystematic inaccuracies and inappropriate usage. They may misunderstand some things in unfamiliar situations, and handle complex detailed argumentation well.
+            </p>
+          </div>
+        </section>
+
+        <hr class="s4-dotted-divider" />
+
+        <!-- Action Card 1 -->
+        <section class="s4-action-card" aria-label="Score actions">
+          <h2>Got the score you needed?</h2>
+          <p class="s4-action-sub">Here's what you can do now:</p>
+          <div class="s4-icon-links">
+            <button type="button" id="open-trf-modal-btn" class="s4-icon-link">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5200B5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span>Download your Test Report Form</span>
+            </button>
+
+            <button type="button" class="s4-icon-link" data-toast="Opening organisation sharing options...">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5200B5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+              </svg>
+              <span>Share results with organisations</span>
+            </button>
+          </div>
+        </section>
+
+        <hr class="s4-dotted-divider" />
+
+        <!-- Action Card 2 -->
+        <section class="s4-action-card" aria-label="Improve score options">
+          <h2>Didn't get the score you needed?</h2>
+          <p class="s4-action-sub">If you didn't get the score you needed, you might be able to improve it.</p>
+          <button type="button" class="btn-outline" data-toast="One Skill Retake &amp; remark options (Preview)">
+            See my options
+          </button>
+        </section>
+
+        <hr class="s4-dotted-divider" />
+
+        <!-- Full Score Summary -->
+        <section id="full-score-section" aria-label="Your full score and explanation">
+          <h2 class="s4-section-heading">Your full score and explanation</h2>
+
+          <div class="s4-score-bars">
+            <div class="s4-score-bar">
+              <div class="s4-score-bar-left">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5200B5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
+                  <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
+                </svg>
+                <span>Listening</span>
+              </div>
+              <span class="s4-score-bar-val">8.0</span>
+            </div>
+
+            <div class="s4-score-bar">
+              <div class="s4-score-bar-left">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5200B5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                  <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+                </svg>
+                <span>Reading</span>
+              </div>
+              <span class="s4-score-bar-val">9.0</span>
+            </div>
+
+            <div class="s4-score-bar">
+              <div class="s4-score-bar-left">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5200B5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 20h9"/>
+                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                </svg>
+                <span>Writing</span>
+              </div>
+              <span class="s4-score-bar-val">6.5</span>
+            </div>
+
+            <div class="s4-score-bar">
+              <div class="s4-score-bar-left">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5200B5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                </svg>
+                <span>Speaking</span>
+              </div>
+              <span class="s4-score-bar-val">7.5</span>
+            </div>
+
+            <div class="s4-score-bar s4-score-bar--overall">
+              <div class="s4-score-bar-left">
+                <span>Your overall band score</span>
+              </div>
+              <span class="s4-score-bar-val">8.0</span>
+            </div>
+          </div>
+        </section>
+
+        <hr class="s4-dotted-divider" />
+
+        <!-- Detailed "Your scores explained:" Section -->
+        <section aria-label="Your scores explained">
+          <h3 class="s4-explained-heading">Your scores explained:</h3>
+
+          <!-- 1. Listening - 8.0 -->
+          <article class="s4-skill-block">
+            <div class="s4-skill-header">
+              <div class="s4-score-bar-left">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5200B5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 18v-6a9 9 0 0 1 18 0v6"/>
+                  <path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3zM3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>
+                </svg>
+                <span>Listening</span>
+              </div>
+              <span class="s4-score-bar-val">8.0</span>
+            </div>
+            <p class="s4-skill-desc">
+              Test takers at Band 8 can comfortably follow extended speech and complex, detailed arguments, even when ideas are not explicitly structured. They accurately recognise main ideas, supporting details, and implied meanings across academic and everyday contexts, with only occasional lapses when encountering unfamiliar vocabulary or rapid idiomatic shifts.
+            </p>
+            <div class="s4-improve-box">
+              <div class="s4-improve-title">How to improve:</div>
+              <p class="s4-improve-text">
+                To push from Band 8.0 toward Band 9.0, challenge yourself with fast-paced academic lectures, panel debates, and podcasts featuring varied regional accents. Pay close attention to subtle shifts in speaker attitude, hedging language, and implied disagreement without relying on subtitles.
+              </p>
+            </div>
+          </article>
+
+          <!-- 2. Reading - 9.0 -->
+          <article class="s4-skill-block">
+            <div class="s4-skill-header">
+              <div class="s4-score-bar-left">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5200B5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/>
+                  <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+                </svg>
+                <span>Reading</span>
+              </div>
+              <span class="s4-score-bar-val">9.0</span>
+            </div>
+            <p class="s4-skill-desc">
+              Test takers at Band 9 demonstrate a full operational command of dense, complex factual and opinion-based texts. They effortlessly synthesise nuanced arguments, distinguish fine shades of meaning, evaluate writer intent and attitude, and interpret specialised or technical terminology with complete precision.
+            </p>
+            <div class="s4-improve-box">
+              <div class="s4-improve-title">How to improve:</div>
+              <p class="s4-improve-text">
+                You have achieved the highest possible IELTS Reading band score. Maintain this exceptional standard by continuing to read diverse peer-reviewed academic journals, long-form analytical journalism, and specialist technical publications across unfamiliar disciplines.
+              </p>
+            </div>
+          </article>
+
+          <!-- 3. Writing - 6.5 -->
+          <article class="s4-skill-block">
+            <div class="s4-skill-header">
+              <div class="s4-score-bar-left">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5200B5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 20h9"/>
+                  <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+                </svg>
+                <span>Writing</span>
+              </div>
+              <span class="s4-score-bar-val">6.5</span>
+            </div>
+            <p class="s4-skill-desc">
+              Test takers at Band 6.5 address all parts of the task and present a relevant position, though some ideas may be more fully developed than others. Information is organised into logical paragraphs with clear linking devices, and a mix of simple and complex sentence structures is used, with occasional lexical or grammatical slips that rarely impede reader comprehension.
+            </p>
+            <div class="s4-improve-box">
+              <div class="s4-improve-title">How to improve:</div>
+              <p class="s4-improve-text">
+                Focus on developing each main argument with precise, well-chosen examples and clear topic sentences so your line of reasoning stays balanced throughout. Practice using natural collocations and review complex sentence clauses carefully to reduce minor grammatical errors and elevate overall flow.
+              </p>
+            </div>
+          </article>
+
+          <!-- 4. Speaking - 7.5 -->
+          <article class="s4-skill-block">
+            <div class="s4-skill-header">
+              <div class="s4-score-bar-left">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5200B5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+                </svg>
+                <span>Speaking</span>
+              </div>
+              <span class="s4-score-bar-val">7.5</span>
+            </div>
+            <p class="s4-skill-desc">
+              Test takers at Band 7.5 speak at length with natural fluency and minimal effort, demonstrating flexible vocabulary and effective use of less common and idiomatic expressions. They produce frequent error-free complex grammatical structures and maintain clear, easily understood pronunciation throughout extended discussions.
+            </p>
+            <div class="s4-improve-box">
+              <div class="s4-improve-title">How to improve:</div>
+              <p class="s4-improve-text">
+                Work on reducing occasional hesitation when responding to unfamiliar abstract topics by practising spontaneous transitions and extended explanations aloud. Recording yourself discussing nuanced social and academic issues can help polish coherence and eliminate rare self-corrections.
+              </p>
+            </div>
+          </article>
+        </section>
+
+        <hr class="s4-dotted-divider" />
+
+        <div>
+          <a href="#s4-top" class="inline-purple-link s4-back-to-top" id="s4-back-to-top">Back to top</a>
+        </div>
+        </div>
+
+        <!-- TAB 4: Recognising Organisations -->
+        <div id="tab-panel-recognising-orgs" class="s4-tab-panel s4-ro-container" role="tabpanel" aria-labelledby="tab-btn-recognising-orgs">
+          <div class="s4-ro-note">
+            <p><strong>Please note:</strong></p>
+            <p>
+              <strong>IELTS on Paper:</strong> Test takers will receive one copy of their Test Report Form (TRF). <strong>Replacements cannot be issued.</strong>
+            </p>
+            <p>
+              <strong>IELTS on Computer:</strong> Personal hard copies of TRFs are no longer issued.
+            </p>
+            <p>
+              <strong>Test Takers can request up to five additional TRFs free of charge</strong> to be sent directly to <strong>postal Recognising Organisations</strong> (ROs) (courier charges may apply).
+            </p>
+            <p>
+              There is <strong>no limit to the number of eTRFs</strong> that can be issued to ROs signed up for <strong>electronic delivery.</strong> A comprehensive list of ROs can be found in the RO selection screen below.
+            </p>
+          </div>
+
+          <section aria-label="Sharing your results with organisations">
+            <h2 class="s4-ro-heading">Sharing your results with organisations</h2>
+            <p>We can send your results to organisations on your behalf. These can include:</p>
+            <ul class="s4-ro-list">
+              <li>academic institutions</li>
+              <li>government agencies</li>
+              <li>professional bodies</li>
+              <li>employers</li>
+            </ul>
+          </section>
+
+          <div class="s4-ro-warning" role="note">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#D9534F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+              <line x1="12" y1="9" x2="12" y2="13"/>
+              <line x1="12" y1="17" x2="12.01" y2="17"/>
+            </svg>
+            <div>
+              Organisations may have different rules for accepting a TRF, with a minimum validity period of two years. Please check with your organisation before applying.
+            </div>
+          </div>
+
+          <section aria-label="How to choose your organisations">
+            <h2 class="s4-ro-heading">How to choose your organisations</h2>
+            <p>You can choose from two types of organisations</p>
+            <ul class="s4-ro-list">
+              <li>eTRF: Organisations that accept your electronic Test Report Form (eTRF) directly from us. You can choose as many of these as you like.</li>
+              <li>TRF: Organisations that we send your Test Report Form (TRF) to on your behalf. You can only choose <strong>up to 5</strong> of these.</li>
+            </ul>
+          </section>
+
+          <div class="s4-ro-status">No organisations have been chosen.</div>
+
+          <button type="button" class="btn-primary s4-ro-btn" data-toast="Opening Recognising Organisations selector (Preview)...">
+            Choose organisations
+          </button>
+        </div>
+
+        <!-- TAB 5: Payments -->
+        <div id="tab-panel-payments" class="s4-tab-panel" role="tabpanel" aria-labelledby="tab-btn-payments">
+          <div class="s4-pay-note">
+            Registration paid for by the agent
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <footer class="bc-footer">
+      <div class="bc-footer-inner">
+        <nav class="bc-footer-links" aria-label="Footer links">
+          <a href="#terms" data-toast="Terms of use (Preview)">Terms of use</a>
+          <span class="bc-footer-sep" aria-hidden="true">|</span>
+          <a href="#accessibility" data-toast="Accessibility statement (Preview)">Accessibility</a>
+          <span class="bc-footer-sep" aria-hidden="true">|</span>
+          <a href="#privacy" data-toast="Privacy and cookies (Preview)">Privacy and cookies</a>
+          <span class="bc-footer-sep" aria-hidden="true">|</span>
+          <a href="#data-protection" data-toast="Data Protection (Preview)">Data Protection</a>
+        </nav>
+        <div class="bc-footer-legal">
+          <p>&copy; 2026 British Council</p>
+          <p>The United Kingdom's international organisation for cultural relations and educational opportunities.</p>
+          <p>A registered charity: 209131 (England and Wales) SC037733 (Scotland).</p>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- PDF Viewer Modal -->
+  <div id="pdf-viewer-modal" class="pdf-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pdf-modal-filename">
+    <div class="pdf-modal">
+      <div class="pdf-modal-toolbar">
+        <div class="pdf-toolbar-title" id="pdf-modal-filename">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F1F3F4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+          </svg>
+          <span>IELTS_TRF_26VN537446LUON002A.pdf</span>
+        </div>
+
+        <div class="pdf-toolbar-actions">
+          <button type="button" id="pdf-download-btn" class="pdf-toolbar-btn" title="Download" aria-label="Download Test Report Form">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+          </button>
+          <button type="button" id="pdf-close-btn" class="pdf-toolbar-btn" title="Close" aria-label="Close PDF viewer">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18"/>
+              <line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="pdf-modal-body">
+        <img
+          id="pdf-trf-img"
+          src="public/trf.png"
+          alt="IELTS Test Report Form 26VN537446LUON002A"
+          class="pdf-modal-img"
+        />
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast-notification" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const VALID_PASSWORDS = ['Anhyeucun@12', 'P@ssword!'];
+      const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      const state = {
+        currentScreen: 1,
+        activeTab: 'results',
+        email: '',
+        busy: false,
+        toastTimer: null
+      };
+
+      const screens = {
+        1: document.getElementById('screen-1'),
+        2: document.getElementById('screen-2'),
+        3: document.getElementById('screen-3'),
+        4: document.getElementById('screen-4')
+      };
+
+      // Screen 1 elements
+      const s1Form = document.getElementById('s1-form');
+      const s1Email = document.getElementById('s1-email');
+      const s1EmailError = document.getElementById('s1-email-error');
+      const s1SubmitBtn = document.getElementById('s1-submit-btn');
+
+      // Screen 2 elements
+      const s2Form = document.getElementById('s2-form');
+      const s2Email = document.getElementById('s2-email');
+      const s2Password = document.getElementById('s2-password');
+      const s2TogglePw = document.getElementById('s2-toggle-pw');
+      const s2AuthError = document.getElementById('s2-auth-error');
+      const s2SubmitBtn = document.getElementById('s2-submit-btn');
+      const s2GoBackBtn = document.getElementById('s2-goback-btn');
+
+      // Screen 3 & 4 elements
+      const s3ScoreRing = document.getElementById('s3-score-ring');
+      const s4ScoreRing = document.getElementById('s4-score-ring');
+      const s4SuccessBanner = document.getElementById('s4-success-banner');
+      const s4DismissBanner = document.getElementById('s4-dismiss-banner');
+      const s4BackToTop = document.getElementById('s4-back-to-top');
+      const s4PinkContainer = document.getElementById('s4-pink-container');
+      const s4TabButtons = document.querySelectorAll('.s4-tab[data-tab]');
+      const s4TabPanels = {
+        'date-location': document.getElementById('tab-panel-date-location'),
+        'test-taker': document.getElementById('tab-panel-test-taker'),
+        'results': document.getElementById('tab-panel-results'),
+        'recognising-orgs': document.getElementById('tab-panel-recognising-orgs'),
+        'payments': document.getElementById('tab-panel-payments')
+      };
+      const toastEl = document.getElementById('toast');
+
+      function switchS4Tab(tabKey, options = {}) {
+        if (!s4TabPanels[tabKey]) return;
+        state.activeTab = tabKey;
+
+        s4TabButtons.forEach((btn) => {
+          const isMatch = btn.getAttribute('data-tab') === tabKey;
+          btn.classList.toggle('is-active', isMatch);
+          btn.setAttribute('aria-selected', String(isMatch));
+        });
+
+        Object.keys(s4TabPanels).forEach((key) => {
+          s4TabPanels[key].classList.toggle('is-active', key === tabKey);
+        });
+
+        s4PinkContainer.classList.toggle('is-payments', tabKey === 'payments');
+
+        if (tabKey === 'results' && s4ScoreRing) {
+          s4ScoreRing.classList.remove('score-ring-animate');
+          void s4ScoreRing.offsetWidth;
+          s4ScoreRing.classList.add('score-ring-animate');
+        }
+
+        if (options.scrollToTop) {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }
+
+      function showToast(message) {
+        toastEl.textContent = message;
+        toastEl.classList.add('is-visible');
+        clearTimeout(state.toastTimer);
+        state.toastTimer = setTimeout(() => {
+          toastEl.classList.remove('is-visible');
+        }, 2800);
+      }
+
+      function setButtonLoading(btn, isLoading) {
+        if (!btn) return;
+        btn.disabled = isLoading;
+        btn.classList.toggle('is-loading', isLoading);
+      }
+
+      function withButtonDelay(btn, callback) {
+        if (state.busy) return;
+        state.busy = true;
+        setButtonLoading(btn, true);
+        setTimeout(() => {
+          setButtonLoading(btn, false);
+          state.busy = false;
+          callback();
+        }, 400);
+      }
+
+      function navigateTo(screenNumber, options = {}) {
+        Object.keys(screens).forEach((key) => {
+          const el = screens[key];
+          if (Number(key) === screenNumber) {
+            el.classList.add('is-active');
+          } else {
+            el.classList.remove('is-active');
+          }
+        });
+        state.currentScreen = screenNumber;
+
+        if (options.scrollToTop !== false) {
+          window.scrollTo({ top: 0, behavior: options.smoothScroll ? 'smooth' : 'instant' });
+        }
+
+        if (screenNumber === 3 && s3ScoreRing) {
+          s3ScoreRing.classList.remove('score-ring-animate');
+          void s3ScoreRing.offsetWidth;
+          s3ScoreRing.classList.add('score-ring-animate');
+        }
+        if (screenNumber === 4 && s4ScoreRing) {
+          s4ScoreRing.classList.remove('score-ring-animate');
+          void s4ScoreRing.offsetWidth;
+          s4ScoreRing.classList.add('score-ring-animate');
+        }
+      }
+
+      function clearS1Error() {
+        s1Email.classList.remove('is-invalid');
+        s1EmailError.textContent = '';
+        s1EmailError.classList.remove('is-visible');
+      }
+
+      function clearS2Error() {
+        s2Email.classList.remove('is-invalid');
+        s2Password.classList.remove('is-invalid');
+        s2AuthError.textContent = '';
+        s2AuthError.classList.remove('is-visible');
+      }
+
+      function resetToScreen1() {
+        state.email = '';
+        s1Email.value = '';
+        s2Email.value = '';
+        s2Password.value = '';
+        s2Password.type = 'password';
+        s2TogglePw.textContent = 'Show';
+        s2TogglePw.setAttribute('aria-pressed', 'false');
+        s2TogglePw.setAttribute('aria-label', 'Show password');
+        clearS1Error();
+        clearS2Error();
+        s4SuccessBanner.classList.remove('is-hidden');
+        switchS4Tab('results');
+        navigateTo(1);
+        setTimeout(() => s1Email.focus(), 50);
+      }
+
+      // Screen 1: Check email address
+      s1Email.addEventListener('input', clearS1Error);
+
+      s1Form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const entered = s1Email.value.trim();
+
+        if (!entered || !EMAIL_REGEX.test(entered)) {
+          s1Email.classList.add('is-invalid');
+          s1EmailError.textContent = 'Please enter a valid email address.';
+          s1EmailError.classList.add('is-visible');
+          s1Email.focus();
+          return;
+        }
+
+        clearS1Error();
+        withButtonDelay(s1SubmitBtn, () => {
+          state.email = entered;
+          s2Email.value = entered;
+          clearS2Error();
+          navigateTo(2);
+          setTimeout(() => s2Password.focus(), 50);
+        });
+      });
+
+      // Screen 2: Show/Hide password toggle
+      s2TogglePw.addEventListener('click', () => {
+        const isHidden = s2Password.type === 'password';
+        s2Password.type = isHidden ? 'text' : 'password';
+        s2TogglePw.textContent = isHidden ? 'Hide' : 'Show';
+        s2TogglePw.setAttribute('aria-pressed', String(isHidden));
+        s2TogglePw.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+      });
+
+      s2Email.addEventListener('input', clearS2Error);
+      s2Password.addEventListener('input', clearS2Error);
+
+      // Screen 2: Sign in
+      s2Form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const emailVal = s2Email.value.trim();
+        const passwordVal = s2Password.value;
+
+        withButtonDelay(s2SubmitBtn, () => {
+          const isEmailValid = EMAIL_REGEX.test(emailVal);
+          const isPasswordValid = VALID_PASSWORDS.includes(passwordVal);
+
+          if (isEmailValid && isPasswordValid) {
+            clearS2Error();
+            state.email = emailVal;
+            navigateTo(3);
+          } else {
+            s2Password.classList.add('is-invalid');
+            s2AuthError.textContent = 'Incorrect email or password. Please try again.';
+            s2AuthError.classList.add('is-visible');
+            s2Password.focus();
+          }
+        });
+      });
+
+      // Screen 2: go back
+      s2GoBackBtn.addEventListener('click', () => {
+        clearS2Error();
+        s1Email.value = s2Email.value.trim() || state.email;
+        navigateTo(1);
+        setTimeout(() => s1Email.focus(), 50);
+      });
+
+      // Screen 3 -> Screen 4 ("See full result" or "IELTS Academic")
+      document.querySelectorAll('.js-see-full-result').forEach((el) => {
+        el.addEventListener('click', () => {
+          const spinnerBtn = el.id === 's3-see-result-btn' ? el : document.getElementById('s3-see-result-btn');
+          withButtonDelay(spinnerBtn, () => {
+            switchS4Tab('results');
+            navigateTo(4);
+          });
+        });
+      });
+
+      // Screen 4: Sub-navigation tab switching
+      s4TabButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          switchS4Tab(btn.getAttribute('data-tab'));
+        });
+      });
+
+      // Screen 4 -> Screen 3 ("Tests & results" in top nav or logo)
+      document.querySelectorAll('.js-go-screen-3').forEach((el) => {
+        el.addEventListener('click', (e) => {
+          e.preventDefault();
+          navigateTo(3);
+        });
+      });
+
+      // Screen 3 & 4 -> Screen 1 ("Log out")
+      document.querySelectorAll('.js-logout-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          withButtonDelay(btn, () => {
+            resetToScreen1();
+          });
+        });
+      });
+
+      // Screen 4: Dismiss success banner
+      s4DismissBanner.addEventListener('click', () => {
+        s4SuccessBanner.classList.add('is-hidden');
+      });
+
+      // Screen 4: Smooth scroll to top
+      s4BackToTop.addEventListener('click', (e) => {
+        e.preventDefault();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      // Toast triggers for preview links/buttons
+      document.querySelectorAll('[data-toast]').forEach((el) => {
+        el.addEventListener('click', (e) => {
+          if (el.tagName === 'A') e.preventDefault();
+          showToast(el.getAttribute('data-toast'));
+        });
+      });
+
+      // PDF Viewer Modal logic
+      const pdfModal = document.getElementById('pdf-viewer-modal');
+      const openTrfModalBtn = document.getElementById('open-trf-modal-btn');
+      const pdfCloseBtn = document.getElementById('pdf-close-btn');
+      const pdfDownloadBtn = document.getElementById('pdf-download-btn');
+      const pdfTrfImg = document.getElementById('pdf-trf-img');
+
+      function openPdfModal() {
+        pdfModal.classList.add('is-open');
+        document.body.style.overflow = 'hidden';
+        setTimeout(() => pdfCloseBtn.focus(), 30);
+      }
+
+      function closePdfModal() {
+        pdfModal.classList.remove('is-open');
+        document.body.style.overflow = '';
+      }
+
+      if (openTrfModalBtn) {
+        openTrfModalBtn.addEventListener('click', openPdfModal);
+      }
+
+      if (pdfCloseBtn) {
+        pdfCloseBtn.addEventListener('click', closePdfModal);
+      }
+
+      if (pdfModal) {
+        pdfModal.addEventListener('click', (e) => {
+          if (e.target === pdfModal) {
+            closePdfModal();
+          }
+        });
+      }
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && pdfModal && pdfModal.classList.contains('is-open')) {
+          closePdfModal();
+        }
+      });
+
+      if (pdfDownloadBtn) {
+        pdfDownloadBtn.addEventListener('click', () => {
+          const triggerImageDownload = () => {
+            const link = document.createElement('a');
+            link.href = 'public/trf.png';
+            link.download = 'IELTS_TRF_26VN537446LUON002A.png';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('Downloaded IELTS_TRF_26VN537446LUON002A.png');
+          };
+
+          if (window.jspdf && window.jspdf.jsPDF && pdfTrfImg && pdfTrfImg.complete && pdfTrfImg.naturalWidth > 0) {
+            try {
+              const { jsPDF } = window.jspdf;
+              const canvas = document.createElement('canvas');
+              canvas.width = pdfTrfImg.naturalWidth;
+              canvas.height = pdfTrfImg.naturalHeight;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(pdfTrfImg, 0, 0);
+              const dataUrl = canvas.toDataURL('image/png');
+
+              const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+              const pageW = doc.internal.pageSize.getWidth();
+              const margin = 10;
+              const imgW = pageW - margin * 2;
+              const imgH = (pdfTrfImg.naturalHeight / pdfTrfImg.naturalWidth) * imgW;
+              doc.addImage(dataUrl, 'PNG', margin, 12, imgW, imgH);
+              doc.save('IELTS_TRF_26VN537446LUON002A.pdf');
+              showToast('Downloaded IELTS_TRF_26VN537446LUON002A.pdf');
+              return;
+            } catch (err) {
+              // Fall back to direct PNG download (e.g., on file:// origin)
+            }
+          }
+
+          triggerImageDownload();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
